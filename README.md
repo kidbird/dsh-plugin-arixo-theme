@@ -17,6 +17,43 @@ Arixo 配色 + 内容宽度调节，给 DeepSeek Harness 用。
 | 图表色 | `<style data-arixo-theme>` | `dsh-context` 是预编译 Tailwind v4 bundle，自带 `:root{--color-*-500: oklch(...)}`，在 body 级覆盖成一圈暖色 ramp |
 | 内容宽度 | 设置 → 通用 → 内容宽度 | 默认 / 宽（+20%）/ 更宽（+40%），写 `localStorage['dsh.arixo.contentWidth']` |
 
+## 安装
+
+DSH 支持直接从 GitHub 装，不需要 npm 发布：
+
+```bash
+# 跟随 main 最新提交
+dsh plugin --profile desktop add github:kidbird/dsh-plugin-arixo-theme
+
+# 或钉住某个 tag（推荐，可复现）
+dsh plugin --profile desktop add github:kidbird/dsh-plugin-arixo-theme#v1.1.0
+
+# 或钉住某个 commit（最稳）
+dsh plugin --profile desktop add github:kidbird/dsh-plugin-arixo-theme#<40位sha>
+```
+
+装完重启 DSH。之后在 **设置 → 通用 → 外观** 里选「深色」（Gruvbox Material）或「浅色」
+（Solarized Light），**设置 → 通用 → 内容宽度** 里选宽度档位。
+
+升级：把 spec 换成新 tag 再 `add` 一次即可，pnpm 会重新解析。
+
+### 这个包不需要构建
+
+`client.js` 是预构建产物，`package.json` 里没有 `scripts`。所以 git 安装不会触发 pnpm 的
+「git-hosted package needs to execute build scripts」拦截，也不需要 `allowBuilds` 授权。
+如果你 fork 后加了构建步骤，安装端会报 `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`，那时需要在
+profile 的 `pnpm-workspace.yaml` 里加 `allowBuilds`。
+
+### 从本地 tarball 装（离线）
+
+```bash
+dsh plugin --profile desktop add /绝对路径/dsh-plugin-arixo-theme-1.1.0.tgz
+```
+
+注意 `file:` 形式会把**绝对路径**记进 profile 的 `package.json`，那个 tgz 之后不能删或改名，
+否则 `pnpm install` 会报 `ERR_PNPM_TARBALL_READ_LOCAL_TARBALL`。所以长期用建议走 GitHub。
+
+
 ## 内容宽度怎么生效的
 
 官方宽度轴在 `ConversationRoot.module.css`：
