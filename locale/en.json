@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "title": "Arixo Theme",
+    "description": "Repaints DeepSeek Harness in Solarized Light (paper) and Gruvbox Material (warm grey)."
+  },
+  "width": {
+    "title": "Content width",
+    "description": "Sets the maximum width of the transcript and composer. Default keeps the stock width; wider reduces the side gutters.",
+    "default": "Default",
+    "wide": "Wide (+20%)",
+    "wider": "Wider (+40%)"
+  }
+}

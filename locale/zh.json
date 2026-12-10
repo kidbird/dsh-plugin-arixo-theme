@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "title": "Arixo 主题",
+    "description": "把 DeepSeek Harness 换成 Solarized Light（纸底）与 Gruvbox Material（暖灰）配色。"
+  },
+  "width": {
+    "title": "内容宽度",
+    "description": "调整任务内容和输入区的最大宽度。默认保持官方宽度，更宽会减少两侧留白。",
+    "default": "默认",
+    "wide": "宽（+20%）",
+    "wider": "更宽（+40%）"
+  }
+}

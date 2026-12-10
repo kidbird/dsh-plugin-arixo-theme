@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Arixo">
+  <defs>
+    <linearGradient id="arixo-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F3EDDF"/>
+      <stop offset="0.52" stop-color="#F3EDDF"/>
+      <stop offset="0.52" stop-color="#1C1D1C"/>
+      <stop offset="1" stop-color="#141617"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#arixo-sky)"/>
+  <circle cx="32" cy="32" r="15" fill="none" stroke="#CB4B16" stroke-width="3"/>
+  <path d="M32 17a15 15 0 0 1 0 30z" fill="#E78A4E"/>
+  <circle cx="32" cy="32" r="3.4" fill="#E78A4E"/>
+  <circle cx="32" cy="32" r="3.4" fill="#CB4B16" opacity="0.55"/>
+</svg>
