@@ -80,15 +80,6 @@ dsh plugin --profile desktop add /绝对路径/dsh-plugin-arixo-theme-1.1.0.tgz
 实测（1600×1000 视口，列宽 1320px）：默认 877px → 宽 1046px（+19.3%）→ 更宽 1226px。
 2560 宽窗口：952px → 1136px → 1320px。
 
-## 安装
-
-```bash
-ln -s /Users/xuyan/Documents/dsh-plugin-arixo-theme \
-      ~/.dsh/profiles/desktop/node_modules/dsh-plugin-arixo-theme
-```
-
-`cordis.patch.yml` 会把自己 insert 进 profile；改 `client.js` 后刷新页面生效。
-
 ## 文件
 
 ```
@@ -97,5 +88,4 @@ index.js         host 半部，空实现
 locale/*.json    插件详情页文案
 icon.svg         插件图标
 cordis.patch.yml 自注册补丁
-.work/           从官方 bundle 抽出来的原始 token 表，改色时的参照
 ```
