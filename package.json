@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-arixo-theme",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Arixo theme for DeepSeek Harness — Solarized Light on paper and Gruvbox Material warm grey, plus a configurable content width.",
@@ -16,11 +16,19 @@
   "files": [
     "index.js",
     "client.js",
+    "src",
+    "scripts",
+    "tsconfig.json",
     "cordis.patch.yml",
     "locale",
     "icon.svg",
     "README.md"
   ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "verify": "npm run typecheck && npm run build"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -33,5 +41,9 @@
         "@deepseek-ai/dsh-client-ui-theme"
       ]
     }
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
   }
 }

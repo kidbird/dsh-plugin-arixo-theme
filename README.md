@@ -2,6 +2,8 @@
 
 Arixo 配色 + 内容宽度调节，给 DeepSeek Harness 用。
 
+TypeScript 源码在 `src/`，用 esbuild 打成单文件 `client.js`（已提交，安装端不需要构建）。
+
 - **浅色** — Solarized Light 纸底（页面 `#EEE8D5`，ink `#B34213`）
 - **深色** — Gruvbox Material 暖灰（页面 `#141617`，accent `#E78A4E`）
 
@@ -12,7 +14,7 @@ Arixo 配色 + 内容宽度调节，给 DeepSeek Harness 用。
 
 | 能力 | 落点 | 说明 |
 | --- | --- | --- |
-| 配色 | `theme.overrideTokens` | `--dsw-alias-*`（146 角色 token）+ `--dsw-static-*`（82 原始色阶）全量替换 |
+| 配色 | `theme.overrideTokens` | `--dsw-alias-*`（146 角色 token）+ `--dsw-static-*`（82 原始色阶）+ `--dsw-specific-*` / `--shiki-*` / `--color-*-500` 等，共 286 条 |
 | 阴影 | `<style data-arixo-theme>` | `--dsw-elevation-*` 声明在 `body, body *` 上，token override 够不到，改用同名选择器 + `!important` 重声明 |
 | 图表色 | `<style data-arixo-theme>` | `dsh-context` 是预编译 Tailwind v4 bundle，自带 `:root{--color-*-500: oklch(...)}`，在 body 级覆盖成一圈暖色 ramp |
 | 内容宽度 | 设置 → 通用 → 内容宽度 | 默认 / 宽（+20%）/ 更宽（+40%），写 `localStorage['dsh.arixo.contentWidth']` |
@@ -26,7 +28,7 @@ DSH 支持直接从 GitHub 装，不需要 npm 发布：
 dsh plugin --profile desktop add github:kidbird/dsh-plugin-arixo-theme
 
 # 或钉住某个 tag（推荐，可复现）
-dsh plugin --profile desktop add github:kidbird/dsh-plugin-arixo-theme#v1.1.0
+dsh plugin --profile desktop add github:kidbird/dsh-plugin-arixo-theme#v2.0.0
 
 # 或钉住某个 commit（最稳）
 dsh plugin --profile desktop add github:kidbird/dsh-plugin-arixo-theme#<40位sha>
@@ -37,12 +39,15 @@ dsh plugin --profile desktop add github:kidbird/dsh-plugin-arixo-theme#<40位sha
 
 升级：把 spec 换成新 tag 再 `add` 一次即可，pnpm 会重新解析。
 
-### 这个包不需要构建
+### 安装端不跑构建
 
-`client.js` 是预构建产物，`package.json` 里没有 `scripts`。所以 git 安装不会触发 pnpm 的
-「git-hosted package needs to execute build scripts」拦截，也不需要 `allowBuilds` 授权。
-如果你 fork 后加了构建步骤，安装端会报 `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`，那时需要在
-profile 的 `pnpm-workspace.yaml` 里加 `allowBuilds`。
+`client.js` 是提交进仓库的预构建产物。`package.json` 里只有 `build`，**没有 `prepare`** ——
+pnpm 对 git 依赖只会自动执行 `prepare`，所以安装时不会被「git-hosted package needs to
+execute build scripts」拦下来，也不需要 `allowBuilds` 授权。
+
+⚠️ 改动 `src/` 之后**必须重新 `npm run build` 并把 `client.js` 一起提交**，否则安装端跑的还是旧产物。
+`scripts/build.mjs` 会在产物上做不变量断言（loader 注册、react/primitives 的 require 还在、
+调色板与宽度轴都在），产物不对会直接失败而不是静默发布。
 
 ### 指向本地 clone（改代码即时生效）
 
@@ -81,28 +86,67 @@ dsh plugin --profile desktop add /绝对路径/dsh-plugin-arixo-theme-1.1.0.tgz
 ```
 
 `920px` 是硬上限，窗口再宽内容也不超过它，所以两侧留白明显。插件不改官方代码，只在
-`html[data-arixo-width]` 下重写这条变量：
+`html[data-arixo-width]` 下按档位重写这条变量：
 
 ```css
---dsh-chat-content-width: var(--dsh-chat-user-width,
-  min(max(680px, calc(var(--dsh-conversation-column-width) - 176px)),
-      clamp(680px, calc(var(--dsh-conversation-column-width) * 0.64), 920px) * var(--arixo-width-scale)));
+html[data-arixo-width='wide']  { --arixo-width-gutter: 110px; --arixo-width-ceiling: 1280px; }
+html[data-arixo-width='wider'] { --arixo-width-gutter:  60px; --arixo-width-ceiling: 1500px; }
+
+html[data-arixo-width] [data-conversation-content] {
+  --dsh-chat-content-width: var(--dsh-chat-user-width,
+    min(var(--arixo-width-ceiling),
+        max(680px, calc(var(--dsh-conversation-column-width) - 2 * var(--arixo-width-gutter)))));
+}
 ```
 
-- `var(--dsh-chat-user-width, …)` 留在最外层：拖拽手柄的偏好仍然优先，拖过就以拖的为准
-- `min(…, 列宽 - 176px)` 是安全阀，内容不会贴到两侧边缘
-- `--arixo-width-scale` 由 `data-arixo-width` 给值：`wide` = 1.2，`wider` = 1.4
-- 默认档不写这个属性，公式完全不介入，等于官方原样
+两个旋钮分工明确：
 
-实测（1600×1000 视口，列宽 1320px）：默认 877px → 宽 1046px（+19.3%）→ 更宽 1226px。
-2560 宽窗口：952px → 1136px → 1320px。
+- **`--arixo-width-gutter`** —— 两侧留白。窄窗口下先被它卡住（列宽 − 2×留白），窗口越窄收得越明显。
+- **`--arixo-width-ceiling`** —— 绝对上限。宽窗口下列宽 − 留白已经很大，由它封顶。
+
+档位取值：
+
+| 档位 | 两侧留白 | 上限 | `localStorage` 值 |
+| --- | --- | --- | --- |
+| 默认 | 160px | 1080px | `default` |
+| 宽 | 110px | 1280px | `wide` |
+| 更宽 | 60px | 1500px | `wider` |
+
+- `var(--dsh-chat-user-width, …)` 留在最外层：拖拽手柄的偏好仍然优先，拖过就以拖的为准
+- 默认档**不写** `data-arixo-width` 属性，规则完全不介入，等于官方原样
+- 侧栏内嵌的 Conversation 单独一条规则钉回 920px，否则会跟着主区一起变宽
+
+## 开发
+
+```bash
+npm install          # esbuild + typescript，仅构建用，不进运行时
+npm run typecheck    # tsc --noEmit
+npm run build        # src/ → client.js（含产物不变量断言）
+npm run verify       # typecheck + build
+```
+
+源码分工：
+
+```
+src/palette.ts       L / D 两套角色色板 + t(light, dark) 打包成 TokenPair
+src/tokens.ts        --dsw-alias-* 与 hard-coded 那部分（focus ring / 阴影 / shiki / vibrancy）
+src/ramp.ts          --dsw-static-* 原始色阶（family → step）
+src/chart.ts         --color-*-500 图表色
+src/css.ts           阴影与宽度两段 <style> 文本
+src/theme-tokens.ts  buildTokens()：三层合成最终 override 表
+src/width.ts         宽度档位持久化 + <html> 属性
+src/settings-row.ts  设置页那一行（Menu 选择器）
+src/client.ts        入口：注册 ModuleLoader、装 effect、注入 slot
+```
 
 ## 文件
 
 ```
-client.js        客户端全部逻辑（配色表、阴影、图表色、宽度行）
-index.js         host 半部，空实现
-locale/*.json    插件详情页文案
-icon.svg         插件图标
-cordis.patch.yml 自注册补丁
+src/              TypeScript 源码
+scripts/build.mjs esbuild 打包 + 产物断言
+client.js         构建产物（已提交，安装端直接用）
+index.js          host 半部，空实现
+locale/*.json     插件详情页文案
+icon.svg          插件图标
+cordis.patch.yml  自注册补丁
 ```
