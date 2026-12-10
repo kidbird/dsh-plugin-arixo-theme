@@ -44,6 +44,23 @@ dsh plugin --profile desktop add github:kidbird/dsh-plugin-arixo-theme#<40位sha
 如果你 fork 后加了构建步骤，安装端会报 `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`，那时需要在
 profile 的 `pnpm-workspace.yaml` 里加 `allowBuilds`。
 
+### 指向本地 clone（改代码即时生效）
+
+想改主题边改边看，就让 profile 指向一份本地 clone：
+
+```bash
+git clone https://github.com/kidbird/dsh-plugin-arixo-theme.git ~/code/dsh-plugin-arixo-theme
+dsh plugin --profile desktop add link:$HOME/code/dsh-plugin-arixo-theme
+```
+
+`link:` 装出来是符号链接，改 `client.js` 后 DSH 的 client HMR 会在 500ms 内轮询到
+mtime/size 变化，向 `/plugins/events` 推一帧 `rebuilt`，浏览器端自动重载该插件，
+**不用重启、不用刷新页面**。
+
+⚠️ 一个坑：DSH 进程**启动时**就把符号链接解析成 realpath 并缓存在内存里。所以
+`add link:...` 换成新路径后，必须**重启一次 DSH**（或在 插件管理 里把该插件关掉再打开，
+这会触发重新 `resolveSync`）才真正切过去。此后改代码即可热更新。
+
 ### 从本地 tarball 装（离线）
 
 ```bash
